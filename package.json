@@ -1,0 +1,23 @@
+{
+  "name": "redrunner-galacean",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "RedRunner game refactored from Unity3D to Galacean Engine (TypeScript)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["galacean", "game", "2d", "platformer", "typescript"],
+  "author": "Devin",
+  "license": "MIT",
+  "dependencies": {
+    "@galacean/engine": "^1.6.13",
+    "@galacean/engine-physics-lite": "^1.6.13"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
+  }
+}
