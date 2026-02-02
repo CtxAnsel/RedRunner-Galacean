@@ -1,59 +1,36 @@
-import {
-  WebGLEngine,
-  Camera,
-} from "@galacean/engine";
-import { LitePhysics } from "@galacean/engine-physics-lite";
-import { GameManager } from "./core/GameManager";
-import { UIManager } from "./core/UIManager";
-import { TerrainGenerator } from "./systems/TerrainGenerator";
-import { Character } from "./entities/Character";
-import { CameraController } from "./systems/CameraController";
+/**
+ * Main entry point for the RedRunner game.
+ * This file initializes the GameInstance and SessionManager to start the game.
+ */
 
-async function main() {
+import { GameInstance } from "./global";
+import { SessionManager } from "./session";
+
+/**
+ * Main function that initializes and starts the game.
+ * Sets up the Galacean engine, creates the game session, and begins the game loop.
+ */
+async function main(): Promise<void> {
   const canvas = document.getElementById("canvas") as HTMLCanvasElement;
-  
-  const engine = await WebGLEngine.create({ canvas, physics: new LitePhysics() });
-  engine.canvas.resizeByClientSize();
-  
-  const scene = engine.sceneManager.activeScene;
-  const rootEntity = scene.createRootEntity("Root");
-  
-  scene.background.solidColor.set(0.4, 0.6, 0.9, 1);
-  
-  const cameraEntity = rootEntity.createChild("Camera");
-  cameraEntity.transform.setPosition(0, 3, 15);
-  const camera = cameraEntity.addComponent(Camera);
-  camera.isOrthographic = true;
-  camera.orthographicSize = 6;
-  
-  const cameraController = cameraEntity.addComponent(CameraController);
-  
-  const gameManager = new GameManager(engine, scene, rootEntity);
-  const uiManager = new UIManager(gameManager);
-  
-  gameManager.setUIManager(uiManager);
-  gameManager.setCameraController(cameraController);
-  
-  const terrainGenerator = new TerrainGenerator(engine, scene, rootEntity, gameManager);
-  gameManager.setTerrainGenerator(terrainGenerator);
-  
-  const characterEntity = rootEntity.createChild("Character");
-  characterEntity.transform.setPosition(0, 2, 0);
-  const character = characterEntity.addComponent(Character);
-  character.setGameManager(gameManager);
-  gameManager.setCharacter(character);
-  
-  cameraController.setTarget(characterEntity);
-  
-  terrainGenerator.generateInitialTerrain();
-  
-  uiManager.showStartScreen();
-  
-  engine.run();
-  
-  window.addEventListener("resize", () => {
-    engine.canvas.resizeByClientSize();
-  });
+
+  if (!canvas) {
+    console.error("Canvas element not found");
+    return;
+  }
+
+  try {
+    const gameInstance = GameInstance.instance;
+    await gameInstance.initialize(canvas);
+
+    const sessionManager = new SessionManager(gameInstance);
+    sessionManager.initialize();
+
+    gameInstance.run();
+
+    console.log("RedRunner game started successfully");
+  } catch (error) {
+    console.error("Failed to start game:", error);
+  }
 }
 
 main().catch(console.error);
